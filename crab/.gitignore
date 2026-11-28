@@ -1,0 +1,5 @@
+node_modules
+out/s*.png
+out/f*.png
+out/sheet.png
+out/chk.png
