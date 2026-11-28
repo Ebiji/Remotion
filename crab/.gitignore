@@ -1,4 +1,5 @@
 node_modules
+voices/
 out/s*.png
 out/f*.png
 out/sheet.png

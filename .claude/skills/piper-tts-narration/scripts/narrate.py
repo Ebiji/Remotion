@@ -20,16 +20,17 @@ def tts_openjtalk(text, path, speed, half_tone):
     with wave.open(path, "wb") as w:
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr); w.writeframes(x.tobytes())
 
-def tts_piper(text, path, model, length_scale):
+def tts_piper(text, path, model, length_scale, speaker):
     from piper import PiperVoice, SynthesisConfig
     voice = PiperVoice.load(model)
     with wave.open(path, "wb") as w:
-        voice.synthesize_wav(text, w, syn_config=SynthesisConfig(length_scale=length_scale))
+        voice.synthesize_wav(text, w, syn_config=SynthesisConfig(length_scale=length_scale, speaker_id=speaker))
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("cues"); ap.add_argument("out")
     ap.add_argument("--piper", help="Piper の .onnx モデル。省略時は Open JTalk")
+    ap.add_argument("--speaker", type=int, default=0)  # Piper: ja_JP-hi_fi_captain は 0=女性, 1=男性
     ap.add_argument("--speed", type=float, default=1.05)      # Open JTalk
     ap.add_argument("--half-tone", type=float, default=1.0)   # Open JTalk
     ap.add_argument("--length-scale", type=float, default=0.95)  # Piper(小さいほど速い)
@@ -38,7 +39,7 @@ def main():
     tmp = tempfile.mkdtemp(); inputs, filt, labels = [], [], []
     for i, c in enumerate(spec["cues"]):
         p = os.path.join(tmp, f"{i}.wav")
-        (tts_piper(c["text"], p, a.piper, a.length_scale) if a.piper
+        (tts_piper(c["text"], p, a.piper, a.length_scale, a.speaker) if a.piper
          else tts_openjtalk(c["text"], p, a.speed, a.half_tone))
         with wave.open(p) as w: print(f'{c["start"]:>5}s  {w.getnframes()/w.getframerate():.2f}s  {c["text"]}')
         inputs += ["-i", p]

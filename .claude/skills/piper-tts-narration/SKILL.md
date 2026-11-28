@@ -14,16 +14,17 @@ description: 台本からナレーション音声（WAV）を作り、Remotion/H
 | **Piper** (`OHF-Voice/piper1-gpl`) | `pip install piper-tts`（確認済み） | 音声モデル次第 | モデル(.onnx)は別途ダウンロード |
 | **Open JTalk** (`pyopenjtalk`) | `pip install pyopenjtalk` | ◎ そのまま読める | 初回に辞書(約23MB)を GitHub から取得。モデル不要 |
 
-- Piper のモデルは `python3 -m piper.download_voices <言語>-<名前>-<品質>`（例 `en_US-lessac-medium`）で取る。配布元は huggingface.co。
-- **クラウドセッションでは huggingface.co が proxy で拒否されることがある**（2026-11 に確認）。その場合 Piper の音声モデルは取れない。環境の許可ホストに追加してもらうか、日本語は Open JTalk を使う。
-- 公式の音声一覧(`docs/VOICES.md`)に日本語の声があるかは未確認。使う前に一覧で確かめること。ある前提で進めない。
+- Piper のモデルは `python3 -m piper.download_voices <言語>-<名前>-<品質>` で取る。配布元は huggingface.co。
+- **日本語の声は `ja_JP-hi_fi_captain-medium`（確認済み）**。2話者で `--speaker 0` が女性、`1` が男性（基本周波数 約262Hz / 約140Hz）。約77MB。
+- クラウドセッションでは huggingface.co が proxy で拒否される。許可するホストは `huggingface.co`、`cdn-lfs.huggingface.co`、`cas-bridge.xethub.hf.co`、**`us.aws.cdn.hf.co`（実ファイルの配信元）**。
+- モデルは大きいのでリポジトリにコミットしない（`.gitignore` に入れる）。
 
 ## 手順
 
 1. 台本を短い cue に分け、`cues.json` に開始秒を書く（例は `scripts/narrate.py` の冒頭）。
    - 1 cue は 1 フレーズ。長い文を 1 つにすると映像の切り替えと合わない。
    - **映像のポップ/叩きつけの 0〜0.2 秒後に声を置く**。先に生成して各 cue の長さを見てから、映像のタイミングを合わせると早い。
-2. 音声を作る: `python3 scripts/narrate.py cues.json narration.wav`（Piper なら `--piper model.onnx`）
+2. 音声を作る: `python3 scripts/narrate.py cues.json narration.wav --piper voices/ja_JP-hi_fi_captain-medium.onnx --speaker 1 --length-scale 0.9`（男性・やや速め。`--piper` を省くと Open JTalk）
 3. 動画に合成: `scripts/mux.sh video.mp4 narration.wav out.mp4`
 4. 音量を確認（mux.sh が出す）。**max_volume が -91 dB なら無音**。
 
