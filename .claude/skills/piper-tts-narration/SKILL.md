@@ -24,7 +24,7 @@ description: 台本からナレーション音声（WAV）を作り、Remotion/H
 1. 台本を短い cue に分け、`cues.json` に開始秒を書く（例は `scripts/narrate.py` の冒頭）。
    - 1 cue は 1 フレーズ。長い文を 1 つにすると映像の切り替えと合わない。
    - **映像のポップ/叩きつけの 0〜0.2 秒後に声を置く**。先に生成して各 cue の長さを見てから、映像のタイミングを合わせると早い。
-2. 音声を作る: `python3 scripts/narrate.py cues.json narration.wav --piper voices/ja_JP-hi_fi_captain-medium.onnx --speaker 1 --length-scale 0.9`（男性・やや速め。`--piper` を省くと Open JTalk）
+2. 音声を作る: `python3 scripts/narrate.py cues.json narration.wav --piper voices/ja_JP-hi_fi_captain-medium.onnx --speaker 1 --length-scale 0.72 --noise-scale 0.95 --noise-w 1.0 --pitch 2`（男性・速く元気め。標準は 0.9 と省略、`--piper` を省くと Open JTalk）
 3. 動画に合成: `scripts/mux.sh video.mp4 narration.wav out.mp4`
 4. 音量を確認（mux.sh が出す）。**max_volume が -91 dB なら無音**。
 
