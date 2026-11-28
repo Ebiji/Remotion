@@ -7,6 +7,7 @@
     "render": "remotion render src/index.ts CrabPromo out/crab-promo.mp4 --crf=18"
   },
   "dependencies": {
+    "@fontsource/dela-gothic-one": "^5.1.0",
     "@fontsource/noto-sans-jp": "5.1.0",
     "@remotion/cli": "4.0.250",
     "react": "18.3.1",
