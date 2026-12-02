@@ -151,7 +151,7 @@ void main(){
 export const MAN_VERT = /* glsl */ `
 ${COMMON}
 attribute vec4 aMan;     // 左右, z0, 大きさ, id
-attribute float aPart;   // 0=雪 1=炭 2=人参 3=枝 4=帽子 5=マフラー
+attribute float aPart;   // 0=雪 1=炭 2=(未使用) 3=枝 4=バケツ 5=マフラー  (日本式の2段の雪だるま)
 attribute vec3 aCtr;     // 部品の中心(腕は肩の位置)
 uniform float uMan, uMelt;
 varying vec3 vN; varying float vPart; varying vec3 vW; varying float vId; varying float vMelt; varying vec3 vP;
@@ -175,7 +175,7 @@ void main(){
     n.xy = rot(wave*sd)*n.xy;
   }
   // 頭を拍で揺らす
-  if (aCtr.y > 3.2) { float bob = sin(uBeatPos*3.14159 + id)*0.12*(0.4 + uInten); p.x += bob*(p.y - 2.9); }
+  if (aCtr.y > 2.6) { float bob = sin(uBeatPos*3.14159 + id)*0.12*(0.4 + uInten); p.x += bob*(p.y - 2.1); }
   // 溶ける: 背が縮み、すそが広がって水たまりへ
   float m = clamp(uMelt*1.25 - h11(id*3.1)*0.25, 0.0, 1.0);
   vMelt = m;
@@ -234,10 +234,11 @@ void main(){
     float groove = 0.7 + 0.3*sin(vP.x*60.0 + vP.y*20.0);
     col = vec3(0.22, 0.12, 0.06)*(0.4 + 0.6*ndl)*groove + neon*rim*0.3;
   } else if (vPart < 4.5) {
-    float band = smoothstep(0.03, 0.0, abs(vP.y - 4.02) - 0.05);
-    // 帽子: 濃い色の山に、暖かい色のリボン(赤・金・橙)
+    // バケツ: 暖かい色(赤・金・橙)のブリキ。縁の輪だけ明るく、つやを少し
     vec3 warmB = h11(vId*3.3) < 0.4 ? vec3(0.85,0.16,0.12) : (h11(vId*3.3) < 0.75 ? vec3(1.0,0.75,0.35) : vec3(1.0,0.48,0.15));
-    col = vec3(0.10,0.05,0.04)*(0.4 + 0.6*ndl) + warmB*band*(1.0 + 0.4*uBeat) + vec3(0.9,0.6,0.4)*rim*0.15;
+    float lip = smoothstep(0.06, 0.0, abs(vP.y - 3.57));
+    float spec = pow(max(dot(reflect(-L, N), V), 0.0), 24.0);
+    col = warmB*(0.30 + 0.55*ndl)*(1.0 + 0.3*uBeat) + vec3(1.0,0.9,0.75)*lip*0.35 + vec3(1.0)*spec*0.35 + vec3(0.9,0.6,0.4)*rim*0.15;
   } else {
     float stripe = step(0.5, fract(atan(vP.z, vP.x)*2.0 + vP.y*3.0));
     // マフラー: 赤・橙・金・クリームの暖かい縞
