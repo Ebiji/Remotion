@@ -4,9 +4,11 @@ import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 /**
  * 雪だるま1体分のジオメトリ(日本式: 胴と頭の2つの雪玉)。
  * aPart(0=雪 1=炭 2=(未使用) 3=枝 4=バケツ 5=マフラー)と aCtr(部品の中心・腕は肩)を持つ。正面は+z。
- * 頭の部品は aCtr.y > 2.6(MAN_VERT が頭として拍で揺らす)、全体の高さは約4.2。
+ * バケツは6割の個体だけがかぶる(MAN_VERT で残りは消す)。頭の部品は aCtr.y > 2.6(MAN_VERT が頭として拍で揺らす)、全体の高さは約4.2。
  */
 export const HEAD_Y = 2.88, HEAD_R = 0.86, BODY_Y = 1.12, BODY_R = 1.18;
+/** バケツの縁(口)の高さ: 頭の球の半径0.5の位置に合わせ、少しだけ沈める */
+export const BUCKET_RIM_Y = 3.5;
 export const snowmanGeometry = () => {
   const parts: THREE.BufferGeometry[] = [];
   const add = (g: THREE.BufferGeometry, part: number, ctr: THREE.Vector3) => {
@@ -52,14 +54,15 @@ export const snowmanGeometry = () => {
       add(f, 3, sh);
     }
   }
-  // バケツ(頭にかぶせる。口が下、少し傾ける)+ 縁の輪 + 取っ手
-  const bucketY = 3.88, tilt = 0.16;
-  const bk = new THREE.Vector3(0, 3.95, 0);
+  // バケツ(頭にかぶせる。口が下)。縁の中心を支点に少し傾けてから頭の上へ置く(以前は原点まわりに回していて横へずれていた)
+  const tilt = 0.1;
+  const bk = new THREE.Vector3(0, BUCKET_RIM_Y + 0.31, 0);
   {
-    const c = new THREE.CylinderGeometry(0.36, 0.5, 0.62, 30, 1, true); c.translate(0, bucketY, 0); c.rotateZ(tilt); add(c, 4, bk);
-    const top = new THREE.CircleGeometry(0.36, 30); top.rotateX(-Math.PI / 2); top.translate(0, bucketY + 0.31, 0); top.rotateZ(tilt); add(top, 4, bk);
-    const rim = new THREE.TorusGeometry(0.5, 0.035, 8, 34); rim.rotateX(Math.PI / 2); rim.translate(0, bucketY - 0.31, 0); rim.rotateZ(tilt); add(rim, 4, bk);
-    const handle = new THREE.TorusGeometry(0.4, 0.014, 6, 24, Math.PI); handle.rotateY(Math.PI / 2); handle.translate(0, bucketY - 0.05, 0); handle.rotateZ(tilt); add(handle, 4, bk);
+    const put = (g: THREE.BufferGeometry) => { g.rotateZ(tilt); g.translate(0, BUCKET_RIM_Y, 0); add(g, 4, bk); };
+    const c = new THREE.CylinderGeometry(0.36, 0.5, 0.62, 30, 1, true); c.translate(0, 0.31, 0); put(c);
+    const top = new THREE.CircleGeometry(0.36, 30); top.rotateX(-Math.PI / 2); top.translate(0, 0.62, 0); put(top);
+    const rim = new THREE.TorusGeometry(0.5, 0.035, 8, 34); rim.rotateX(Math.PI / 2); put(rim);
+    const handle = new THREE.TorusGeometry(0.4, 0.014, 6, 24, Math.PI); handle.rotateY(Math.PI / 2); handle.translate(0, 0.26, 0); put(handle);
   }
   // マフラー(胴と頭のあいだ + 垂れ)
   const neckY = 2.16;

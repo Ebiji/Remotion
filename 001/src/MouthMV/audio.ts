@@ -9,7 +9,7 @@ const rawAny = raw as any;
 /** 曲ごとの構成 ('mouth1' = v1の流れ: 時刻キーフレームのカメラと8拍カット) */
 export const SONG: string = rawAny.song ?? 'mouth2';
 /** 曲が終わったあとも描き続けるフレーム数 ('snow': 無音の1秒で画面がフェードアウト) */
-export const TAIL_FRAMES = SONG === 'snow' ? 30 : 0;
+export const TAIL_FRAMES = SONG === 'snow' ? 180 : 0;   // 'snow': 曲のあと6秒(5秒は無音で風景を見せ、最後の1秒で暗転)
 const N = FRAMES + 2 + TAIL_FRAMES;
 
 /** onset列 -> 指数減衰パルス (アタック瞬時、tauフレームで減衰) */

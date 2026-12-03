@@ -18,9 +18,9 @@ export const MouthMV: React.FC<{withAudio?: boolean; hide?: string; audioFile?: 
   useLayoutEffect(() => () => { sceneRef.current?.dispose(); sceneRef.current = null; }, []);
 
   const fadeIn = interpolate(frame, [0, 24], [1, 0], {extrapolateRight: 'clamp'});
-  // 'snow': 曲が終わってからの無音の1秒で暗転 / ほかの曲: 曲の最後の1.5秒で暗転
+  // 'snow': 曲が終わってから5秒は無音で風景を見せ、最後の1秒で暗転 / ほかの曲: 曲の最後の1.5秒で暗転
   const fadeOut = TAIL_FRAMES
-    ? interpolate(frame, [FRAMES, FRAMES + TAIL_FRAMES - 1], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'})
+    ? interpolate(frame, [FRAMES + TAIL_FRAMES - 30, FRAMES + TAIL_FRAMES - 1], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'})
     : interpolate(frame, [FRAMES - 45, FRAMES - 1], [0, 1], {extrapolateLeft: 'clamp'});
   void fps;
   return (

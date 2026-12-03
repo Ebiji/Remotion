@@ -146,7 +146,7 @@ void main(){
   gl_FragColor = vec4(vC*al*0.9, al);
 }`;
 
-/** 雪だるま: 3段の雪玉・炭の目とボタン・人参の鼻・枝の腕・帽子・マフラー。
+/** 雪だるま(日本式の2段): 炭の目・眉・口、枝の腕、バケツ(6割)、マフラー。
  * 作られる(下から順に固まる) → 拍で踊る → 溶ける(つぶれて広がる) */
 export const MAN_VERT = /* glsl */ `
 ${COMMON}
@@ -167,6 +167,8 @@ void main(){
   float stage = smoothstep(hy*0.55, hy*0.55 + 0.45, built);
   vec3 p = position; vec3 n = normal;
   p = aCtr + (p - aCtr)*stage;
+  // バケツをかぶるのは6割。残り4割はバケツなし(部品を点につぶす)
+  if (aPart > 3.5 && aPart < 4.5 && h11(id*13.7 + 0.31) >= 0.6) p = aCtr;
   // 腕を振る(スネアと声で)
   if (aPart > 2.5 && aPart < 3.5) {
     float sd = sign(aCtr.x);
@@ -236,7 +238,7 @@ void main(){
   } else if (vPart < 4.5) {
     // バケツ: 暖かい色(赤・金・橙)のブリキ。縁の輪だけ明るく、つやを少し
     vec3 warmB = h11(vId*3.3) < 0.4 ? vec3(0.85,0.16,0.12) : (h11(vId*3.3) < 0.75 ? vec3(1.0,0.75,0.35) : vec3(1.0,0.48,0.15));
-    float lip = smoothstep(0.06, 0.0, abs(vP.y - 3.57));
+    float lip = smoothstep(0.06, 0.0, abs(vP.y - 3.5 - vP.x*0.1));
     float spec = pow(max(dot(reflect(-L, N), V), 0.0), 24.0);
     col = warmB*(0.30 + 0.55*ndl)*(1.0 + 0.3*uBeat) + vec3(1.0,0.9,0.75)*lip*0.35 + vec3(1.0)*spec*0.35 + vec3(0.9,0.6,0.4)*rim*0.15;
   } else {
