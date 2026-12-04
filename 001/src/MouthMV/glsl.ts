@@ -21,7 +21,7 @@ vec3 rainbow(float h){vec3 c=0.5+0.5*cos(6.28318*(h+vec3(0.0,0.33,0.67))); c = c
 /** 共有GLSL: ユニフォーム・ノイズ・虹パレット・ビルの挙動(ビルと植物で同一計算) */
 export const COMMON = /* glsl */ `
 uniform float uTime, uTravel, uLen, uKick, uSnare, uHat, uBass, uMid, uInten, uHue, uBeat, uKickAge, uBeatPos, uKickIdx, uBend, uVox, uVoxOn, uPitch, uRoadAmp, uExtras, uSnow, uWarm;
-uniform float uFx, uAnti, uGate, uExcite, uIntro;   // 大げさな動き(雪版は uFx=0 で無効)
+uniform float uFx, uAnti, uGate, uExcite, uIntro, uReact;   // uReact: 音への反応の強さ(雪版は1.6)   // 大げさな動き(雪版は uFx=0 で無効)
 uniform vec2 uMand;
 uniform float uSpec[16];
 float h11(float p){p=fract(p*.1031);p*=p+33.33;p*=p+p;return fract(p);}
@@ -60,9 +60,9 @@ Bd bldg(){
   float dyn = 1.45*eq*(0.55+0.7*uInten)*g + 0.85*stomp + 0.6*wave*(0.25+uInten) + 0.5*hop*g
             + 1.6*shock*(0.6 + 0.9*ex);
   dyn *= 1.0 + uFx*(0.15 + 0.85*ex);                          // ふだんも1.15倍、冒頭と山場は最大2倍
-  float m = 0.16 + 0.28*uInten + dyn;
+  float m = 0.16 + 0.28*uInten + dyn*uReact;
   float anti = uAnti*uFx;
-  b.h = aInst.w*min(m, 2.2 + 1.0*uFx)*b.rise*(1.0 - 0.30*anti)*mix(1.0, uIntro, uFx);   // 拍の直前に30%沈む(溜め)
+  b.h = aInst.w*min(m, 2.2 + 1.0*uFx + 0.8*(uReact - 1.0))*b.rise*(1.0 - 0.30*anti)*mix(1.0, uIntro, uFx);   // 拍の直前に30%沈む(溜め)
   b.sq = 1.0 + 0.18*anti;                                    // 沈むときに幅が18%膨らむ
   b.base = vec3(aInst.x + roadX(zz), 0.0, 34.0 - zz);
   return b;

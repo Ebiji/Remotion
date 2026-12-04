@@ -76,8 +76,8 @@ const SN_KAL = (() => {
   }
   return {env, draw, scale, cover};
 })();
-// 最後の雪解けは少しだけ(形が残り、曲のあとの風景にも立っている)
-const snMelt = (t: number) => 0.3 * sstep(81, 89, t);
+// 61秒〜溶ける → 70秒の大サビで吹雪と共に元の形へ戻る(消さずに戻す) → 81秒〜最後の雪解け(形は残し、曲のあとの風景にも立つ)
+const snMelt = (t: number) => (t < 69.5 ? 0.85 * sstep(61, 68, t) : t < 76 ? 0.85 * (1 - sstep(70, 75, t)) : 0.6 * sstep(81, 89, t));
 
 export class MVScene {
   renderer: THREE.WebGLRenderer;
@@ -109,7 +109,7 @@ export class MVScene {
       uTime: {value: 0}, uTravel: {value: 0}, uLen: {value: A.LEN}, uKick: {value: 0}, uSnare: {value: 0}, uHat: {value: 0},
       uBass: {value: 0}, uMid: {value: 0}, uInten: {value: 0}, uHue: {value: 0}, uBeat: {value: 0}, uKickAge: {value: 99},
       uBeatPos: {value: 0}, uKickIdx: {value: 0}, uBend: {value: 0}, uRoadAmp: {value: IS_V1 ? 0 : 1}, uExtras: {value: V1LOOK ? 1 : 0}, uMand: {value: IS_V1 ? new THREE.Vector2(0.55, 0.5) : TKLIKE ? new THREE.Vector2(0.4, 0.35) : new THREE.Vector2(0.2, 0.2)}, uHop: {value: TKLIKE ? 1 : 0}, uSnow: {value: 0}, uWarm: {value: 0}, uIllum: {value: IS_SN ? 1 : 0}, uFall: {value: 0}, uMan: {value: 0}, uMelt: {value: 0}, uVox: {value: 0}, uVoxOn: {value: 0}, uPitch: {value: 0}, uSpec: {value: this.spec}, uPlant: {value: 0},
-      uFx: {value: IS_SN ? 0 : 1}, uAnti: {value: 0}, uGate: {value: 1}, uExcite: {value: 0}, uIntro: {value: 1},
+      uFx: {value: IS_SN ? 0 : 1}, uReact: {value: IS_SN ? 1.6 : 1}, uAnti: {value: 0}, uGate: {value: 1}, uExcite: {value: 0}, uIntro: {value: 1},
     };
     const U = this.U;
     const mk = (vs: string, fs: string, extra: any = {}, params: THREE.ShaderMaterialParameters = {}) =>
