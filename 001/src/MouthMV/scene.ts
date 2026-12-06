@@ -76,8 +76,8 @@ const SN_KAL = (() => {
   }
   return {env, draw, scale, cover};
 })();
-// 61秒〜溶ける → 70秒の大サビで吹雪と共に元の形へ戻る(消さずに戻す) → 81秒〜最後の雪解け(形は残し、曲のあとの風景にも立つ)
-const snMelt = (t: number) => (t < 69.5 ? 0.85 * sstep(61, 68, t) : t < 76 ? 0.85 * (1 - sstep(70, 75, t)) : 0.6 * sstep(81, 89, t));
+// 61秒〜溶ける → 70秒の大サビで吹雪と共に元の形へ戻る(消さずに戻す) → 81秒〜少し溶けて、曲の終わり(87〜90秒)で元の縦長の形に戻る(曲のあとの風景は本編と同じ姿)
+const snMelt = (t: number) => (t < 69.5 ? 0.85 * sstep(61, 68, t) : t < 76 ? 0.85 * (1 - sstep(70, 75, t)) : 0.3 * sstep(81, 86, t) * (1 - sstep(87, 90, t)));
 
 export class MVScene {
   renderer: THREE.WebGLRenderer;
