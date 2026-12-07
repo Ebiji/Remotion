@@ -187,21 +187,23 @@ void main(){
   p.xz *= spread;
   p.x += sin(p.y*2.6 + id*5.0 + uTime*0.8)*0.18*m;
   n.y += m*0.8;
-  // 踊る: キックごとに半分ずつ交互に跳ね、着地で潰れる。体を左右に揺らす
+  // 響き: バスドラムの打撃の瞬間に潰れ、そこから跳ね上がって戻る。音が減衰しながら次の打撃まで揺れが残る
+  // 1回の跳ね = 打撃から約12フレーム(0.4秒)。打撃の強さは響きの減衰で弱まっていく
+  float res = exp(-uKickAge*0.08);
+  float arc = res*abs(sin(uKickAge*0.26));
+  float land = exp(-uKickAge*0.4);
   float grp = step(0.5, h11(id*3.7));
-  float onG = mix(0.5, 1.0, 1.0 - abs(grp - mod(uKickIdx, 2.0)));
-  float ka = clamp(uKickAge/10.0, 0.0, 1.0);
-  float arc = 4.0*ka*(1.0 - ka)*step(uKickAge, 10.0);
-  float land = exp(-pow((uKickAge - 10.0)*0.45, 2.0));
-  float st = (0.24*arc - 0.2*land)*(1.0 - m);
+  float onG = mix(0.8, 1.0, 1.0 - abs(grp - mod(uKickIdx, 2.0)));
+  float st = (0.24*arc - 0.22*land)*(1.0 - m);
   p = vec3(p.x*(1.0 - st*0.5), p.y*(1.0 + st), p.z*(1.0 - st*0.5));
+  p.x += sin(uKickAge*1.1 + id*4.0)*0.05*res*(1.0 - m);   // 響きで体がわずかに震える
   float sway = sin(uBeatPos*3.14159 + id*2.0)*0.17*(0.3 + uInten)*(1.0 - m);
   p.xy = rot(sway)*p.xy; n.xy = rot(sway)*n.xy;
   float yaw = -side*0.55 + (h11(id*5.7) - 0.5)*0.6;
   p.xz = rot(yaw)*p.xz; n.xz = rot(yaw)*n.xz;
   float sc = aMan.z*rise*step(0.001, built);
   vec3 w = vec3(roadX(zz) + side*(19.0 + h11(id*9.1)*2.0), 0.0, 34.0 - zz) + p*sc;
-  w.y += arc*2.6*onG*(0.6 + 0.6*uInten)*(1.0 - m)*sc;
+  w.y += arc*3.2*onG*(0.6 + 0.6*uInten)*(1.0 - m)*sc;
   vN = n; vPart = aPart; vW = w; vId = id; vP = position;
   gl_Position = projectionMatrix*viewMatrix*vec4(w, 1.0);
 }`;
