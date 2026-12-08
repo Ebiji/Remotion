@@ -153,7 +153,7 @@ ${COMMON}
 attribute vec4 aMan;     // 左右, z0, 大きさ, id
 attribute float aPart;   // 0=雪 1=炭 2=(未使用) 3=枝 4=バケツ 5=マフラー  (日本式の2段の雪だるま)
 attribute vec3 aCtr;     // 部品の中心(腕は肩の位置)
-uniform float uMan, uMelt;
+uniform float uMan, uMelt, uFrenzy;   // uFrenzy: 大サビの『はしゃぎ』(0=ふだん, 1=最大)
 varying vec3 vN; varying float vPart; varying vec3 vW; varying float vId; varying float vMelt; varying vec3 vP;
 void main(){
   float zz = mod(aMan.y - uTravel, uLen);
@@ -172,12 +172,12 @@ void main(){
   // 腕を振る(スネアと声で)
   if (aPart > 2.5 && aPart < 3.5) {
     float sd = sign(aCtr.x);
-    float wave = 0.8*sin(uTime*5.0 + id*3.0)*(0.25 + 1.3*uSnare + 0.8*uVoxOn) + 0.8*uKick*sd;
+    float wave = (0.8*sin(uTime*5.0 + id*3.0)*(0.25 + 1.3*uSnare + 0.8*uVoxOn) + 0.8*uKick*sd)*(1.0 + 0.8*uFrenzy);
     vec2 o = p.xy - aCtr.xy; o = rot(wave*sd)*o; p.xy = aCtr.xy + o;
     n.xy = rot(wave*sd)*n.xy;
   }
   // 頭を拍で揺らす
-  if (aCtr.y > 2.6) { float bob = sin(uBeatPos*3.14159 + id)*0.2*(0.4 + uInten); p.x += bob*(p.y - 2.1); }
+  if (aCtr.y > 2.6) { float bob = sin(uBeatPos*3.14159 + id)*0.2*(0.4 + uInten)*(1.0 + 0.8*uFrenzy); p.x += bob*(p.y - 2.1); }
   // 溶ける: 背が縮み、すそが広がって水たまりへ
   float m = clamp(uMelt*1.25 - h11(id*3.1)*0.25, 0.0, 1.0);
   vMelt = m;
@@ -190,14 +190,14 @@ void main(){
   // 響き: バスドラムの打撃の瞬間に潰れ、そこから跳ね上がって戻る。音が減衰しながら次の打撃まで揺れが残る
   // 1回の跳ね = 打撃から約12フレーム(0.4秒)。打撃の強さは響きの減衰で弱まっていく
   float res = exp(-uKickAge*0.08);
-  float arc = res*abs(sin(uKickAge*0.26));
+  float arc = res*abs(sin(uKickAge*0.26))*(1.0 + 0.5*uFrenzy);
   float land = exp(-uKickAge*0.4);
   float grp = step(0.5, h11(id*3.7));
   float onG = mix(0.8, 1.0, 1.0 - abs(grp - mod(uKickIdx, 2.0)));
   float st = (0.24*arc - 0.22*land)*(1.0 - m);
   p = vec3(p.x*(1.0 - st*0.5), p.y*(1.0 + st), p.z*(1.0 - st*0.5));
-  p.x += sin(uKickAge*1.1 + id*4.0)*0.05*res*(1.0 - m);   // 響きで体がわずかに震える
-  float sway = sin(uBeatPos*3.14159 + id*2.0)*0.17*(0.3 + uInten)*(1.0 - m);
+  p.x += sin(uKickAge*1.1 + id*4.0)*0.05*res*(1.0 + 2.0*uFrenzy)*(1.0 - m);   // 響きで体がわずかに震える
+  float sway = (sin(uBeatPos*3.14159 + id*2.0)*0.17*(0.3 + uInten)*(1.0 + 1.2*uFrenzy) + sin(uBeatPos*6.28318 + id*3.0)*0.2*uFrenzy)*(1.0 - m);   // はしゃぎ: 左右に大きく、拍ごとに体をひねる
   p.xy = rot(sway)*p.xy; n.xy = rot(sway)*n.xy;
   float yaw = -side*0.55 + (h11(id*5.7) - 0.5)*0.6;
   p.xz = rot(yaw)*p.xz; n.xz = rot(yaw)*n.xz;
